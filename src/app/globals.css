@@ -1,26 +1,222 @@
 @import "tailwindcss";
+@import "tw-animate-css";
+@import "shadcn/tailwind.css";
 
-:root {
-  --background: #ffffff;
-  --foreground: #171717;
-}
+@custom-variant dark (&:is(.dark *));
 
 @theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
   --font-sans: var(--font-geist-sans);
   --font-mono: var(--font-geist-mono);
+  --font-heading: var(--font-geist-sans);
+
+  /* Palette: black ink, pale sage paper and one vivid orange brand colour. */
+  --color-ink: var(--ink);
+  --color-ink-2: var(--ink-2);
+  --color-ink-3: var(--ink-3);
+  --color-paper: var(--paper);
+  --color-paper-2: var(--paper-2);
+  --color-brand: var(--brand);
+  --color-brand-deep: var(--brand-deep);
+  /* Text/icons on a brand surface (black: far more legible than white on orange). */
+  --color-on-brand: var(--on-brand);
+
+  /*
+   * Semantic theme roles. Components use these, never ink/paper directly
+   * (except the always-dark project "screens" and the brand sections).
+   *   base      main section background      contrast   alternating sections
+   *   raised    card lifted off `base`       contrast-2 subtle fill on `contrast`
+   *   contrast-raised  lifted surface on `contrast`
+   */
+  --color-base: var(--base);
+  --color-on-base: var(--on-base);
+  --color-raised: var(--raised);
+  --color-contrast: var(--contrast);
+  --color-on-contrast: var(--on-contrast);
+  --color-contrast-2: var(--contrast-2);
+  --color-contrast-raised: var(--contrast-raised);
+
+  /* shadcn tokens (used by components/ui) */
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-ring: var(--ring);
+  --color-input: var(--input);
+  --color-border: var(--border);
+  --color-destructive: var(--destructive);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-accent: var(--accent);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-muted: var(--muted);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-secondary: var(--secondary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-primary: var(--primary);
+  --color-popover-foreground: var(--popover-foreground);
+  --color-popover: var(--popover);
+  --color-card-foreground: var(--card-foreground);
+  --color-card: var(--card);
+  --radius-sm: calc(var(--radius) * 0.6);
+  --radius-md: calc(var(--radius) * 0.8);
+  --radius-lg: var(--radius);
+  --radius-xl: calc(var(--radius) * 1.4);
+  --radius-2xl: calc(var(--radius) * 1.8);
+
+  --ease-out-expo: cubic-bezier(0.16, 1, 0.3, 1);
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
+/* Raw palette, shared by both modes. */
+:root {
+  --ink: oklch(0.1 0 0);
+  --ink-2: oklch(0.165 0.003 130);
+  --ink-3: oklch(0.225 0.004 130);
+  --paper: oklch(0.9 0.016 130);
+  --paper-2: oklch(0.85 0.018 130);
+  --brand: oklch(0.69 0.21 42);
+  --brand-deep: oklch(0.62 0.2 40);
+  --on-brand: var(--ink);
+  --destructive: oklch(0.704 0.191 22.216);
+  --ring: var(--brand);
+  --radius: 0.75rem;
+}
+
+/*
+ * Black-only theme: every section sits on black. The "contrast" roles that
+ * used to flip sections to paper now resolve to black as well; sections are
+ * told apart by their rounded top edge (see `.sheet-edge`) instead of colour.
+ */
+:root,
+.dark {
+  --base: var(--ink);
+  --on-base: var(--paper);
+  --raised: var(--ink-2);
+  --contrast: var(--ink);
+  --on-contrast: var(--paper);
+  --contrast-2: var(--ink-2);
+  --contrast-raised: var(--ink-3);
+  color-scheme: dark;
+}
+
+/* shadcn tokens. */
+:root,
+.dark {
+  --background: var(--base);
+  --foreground: var(--on-base);
+  --card: var(--raised);
+  --card-foreground: var(--on-base);
+  --popover: var(--raised);
+  --popover-foreground: var(--on-base);
+  --primary: var(--on-base);
+  --primary-foreground: var(--base);
+  --secondary: var(--raised);
+  --secondary-foreground: var(--on-base);
+  --muted: var(--raised);
+  --muted-foreground: color-mix(in oklab, var(--on-base) 65%, transparent);
+  --accent: var(--raised);
+  --accent-foreground: var(--on-base);
+  --border: color-mix(in oklab, var(--on-base) 10%, transparent);
+  --input: color-mix(in oklab, var(--on-base) 15%, transparent);
+}
+
+/*
+ * Sections that slide over the previous one get a thin curved top edge, so
+ * black-on-black layers still read as separate sheets.
+ */
+.sheet-edge {
+  border-top: 1px solid color-mix(in oklab, var(--on-base) 14%, transparent);
+}
+
+@layer base {
+  * {
+    @apply border-border outline-ring/50;
+  }
+  html {
+    @apply font-sans;
+    scroll-padding-top: 6rem;
+    -webkit-text-size-adjust: 100%;
+  }
+  body {
+    @apply bg-base text-on-base;
+    overflow-x: clip;
+  }
+  ::selection {
+    background: var(--brand);
+    color: var(--on-brand);
+  }
+  :focus-visible {
+    outline: 2px solid var(--brand);
+    outline-offset: 3px;
   }
 }
 
-body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+/*
+ * SplitText masks clip at the character / line box. With tight display
+ * tracking, round glyphs (o, e, a) overhang their box sideways and
+ * descenders drop below it, so grow the clip box on every side and cancel
+ * it with negative margins: the text doesn't move, it just isn't cut.
+ */
+.split-line-mask {
+  padding: 0.08em 0.1em 0.16em;
+  margin: -0.08em -0.1em -0.16em;
+}
+.split-char-mask {
+  padding: 0.08em 0.12em 0.16em;
+  margin: -0.08em -0.12em -0.16em;
+}
+
+/*
+ * Project swap: Projects sets [data-stack] only on large screens (with
+ * motion) where every card fits the window height. Then all cards share one
+ * spot, the list is pinned, and scrolling swaps one card's content for the
+ * next in place. Otherwise they're a normal list.
+ */
+[data-stack] [data-card-list] {
+  display: grid;
+}
+[data-stack] [data-card-list] > [data-card] {
+  grid-area: 1 / 1;
+  margin: 0;
+}
+
+/*
+ * Project previews: on hover-capable desktops the detail layer slides in over
+ * a dimmed base layer. Touch and small screens show both layers at rest.
+ */
+.project-art [data-layer] {
+  transition:
+    opacity 0.7s cubic-bezier(0.16, 1, 0.3, 1),
+    translate 0.7s cubic-bezier(0.16, 1, 0.3, 1);
+}
+@media (min-width: 1024px) and (hover: hover) {
+  .project-art [data-layer="detail"] {
+    opacity: 0;
+    translate: 0 1.5rem;
+  }
+  .group:hover .project-art [data-layer="base"] {
+    opacity: 0.5;
+  }
+  .group:hover .project-art [data-layer="detail"],
+  .group:focus-within .project-art [data-layer="detail"] {
+    opacity: 1;
+    translate: 0 0;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .project-art [data-layer] {
+    transition: none;
+  }
+}
+/* Project page: the big preview shows both layers at rest. */
+.project-art--open [data-layer] {
+  opacity: 1 !important;
+  translate: 0 0 !important;
+}
+
+/*
+ * Elements animated in on load start hidden only when motion is allowed and
+ * JS is running (`js` is set before paint in layout.tsx), so the page never
+ * flashes content that is about to animate and still renders without JS.
+ */
+@media (prefers-reduced-motion: no-preference) {
+  .js [data-intro] {
+    visibility: hidden;
+  }
 }
