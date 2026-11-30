@@ -6,7 +6,7 @@ import SlideTextButton from "@/components/kokonutui/slide-text-button";
 import { site } from "@/content/site";
 import { gsap, MOTION_OK, SplitText, useGSAP } from "@/lib/gsap";
 import { cn } from "@/lib/utils";
-import { HeroDots } from "./hero-dots";
+import { HeroPortrait } from "./hero-portrait";
 
 /** Blue pill set inline with the name. */
 function Pill({ className }: { className?: string }) {
@@ -185,10 +185,10 @@ export function Hero() {
 
         {/* Fills whatever space is left above the name. */}
         <div className="min-h-0 flex-1 max-lg:relative max-lg:order-2 lg:flex lg:flex-col">
-          {/* Phones and tablets: the dot glyph fills this gap.
-              Laptop and up: it fills the first screen as a dimmed backdrop
-              behind the name and the top row (z below the scroll cube). */}
-          <HeroDots className="absolute inset-0 lg:bottom-16 lg:-z-20 lg:opacity-35" />
+          {/* Phones and tablets: the particle portrait fills this gap.
+              Laptop and up: it fills the first screen as a backdrop behind
+              the name (z below the scroll cube). */}
+          <HeroPortrait className="pointer-events-none absolute inset-0 lg:top-16 lg:bottom-10 lg:-z-20 lg:opacity-70" />
           {/* Laptop and up: where the scroll cube starts, the open space at
               the left of this gap, sized to it (so it never overlaps the
               name). The route then zigzags: right, centre, left, right,

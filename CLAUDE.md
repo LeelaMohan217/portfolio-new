@@ -29,6 +29,7 @@ Next.js 16 (App Router, `cacheComponents` on) · React 19 · TypeScript · Tailw
 - `components/smooth-scroll.tsx` — Lenis smooth scrolling on GSAP's ticker; routes same-page `#section` links through `lenis.scrollTo` (offset comes from CSS `scroll-padding-top`). `lib/lenis.ts` exposes the instance (e.g. to pause it while the mobile menu is open).
 - `components/page-transition.tsx` — liquid SVG overlay (GSAP "Dynamic Morphing" technique) for links to a different page.
 - `components/scroll-cube.tsx` — fixed three.js cube that travels between `<Waypoint />`s (one per home section, placed in empty space) as you scroll. md+ only. Waypoints zigzag (hero left, about right, skills centre, projects left, experience right, contact centre). The canvas is moved into whichever section is under it at `z-index:-10`, so it sits behind that section's content but above its background.
+- `components/sections/hero-portrait.tsx` — hero portrait as 90,000 three.js particles; physics runs on the GPU (GPUComputationRenderer), the pointer pushes dots and they spring back. Renders only while dots are moving. `public/hero/portrait-still.webp` is the fallback on slow phones, reduced motion, no WebGL 2, or under ~30 fps. Regenerate both hero assets from `assets/portrait.jpg` with `python3 scripts/portrait-dots.py`.
 - `components/scribble.tsx` — hand-drawn swoosh under heading accent words, drawn with DrawSVG via `[data-draw]` in use-section-reveal.
 - Header nav: a single pill slides between items as the active section changes.
 
